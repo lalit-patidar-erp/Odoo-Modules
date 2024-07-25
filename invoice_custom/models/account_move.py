@@ -6,6 +6,8 @@ class AccountMoveLine(models.Model):
 
     is_uom_categ_weight = fields.Boolean(compute="_compute_is_uom_categ_weight")
     price_total = fields.Monetary(inverse='_inverse_invoice_line_price_total')
+    master_field_1 = fields.Char()
+    master_field_2 = fields.Char()
 
     @api.depends('product_uom_id', 'product_uom_id.category_id')
     def _compute_is_uom_categ_weight(self):
