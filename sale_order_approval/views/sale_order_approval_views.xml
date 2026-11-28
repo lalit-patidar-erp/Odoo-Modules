@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Status bar shown on the sale order form. -->
+    <record id="view_order_form_statusbar" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.approval.statusbar</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="approval_state" widget="statusbar"
+                       statusbar_visible="pending,approved,rejected"
+                       readonly="state in ('sale', 'cancel', 'done')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extra approval information, shown in the "Other Info" page. -->
+    <record id="view_order_form_approval_info" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.approval.info</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_infos']" position="inside">
+                <group name="sale_order_approval" string="Approval">
+                    <field name="approved_by" readonly="1"/>
+                    <field name="approved_date" readonly="1"/>
+                    <field name="approval_note"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filter to easily find orders waiting for approval. -->
+    <record id="view_order_approval_filter" model="ir.ui.filters">
+        <field name="name">Pending Approval</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="domain">[('approval_state', '=', 'pending')]</field>
+        <field name="context">{'search_default_pending_approval': 1}</field>
+    </record>
+
+</odoo>

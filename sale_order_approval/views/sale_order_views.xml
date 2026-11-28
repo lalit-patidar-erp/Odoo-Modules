@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Hide the standard "Confirm" button on the sale order form and add the
+        approval step in its place.
+    -->
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">True</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='action_confirm']" position="after">
+                <button name="action_approve" type="object" string="Approve"
+                        class="btn-primary"
+                        invisible="approval_state == 'approved' or state in ('sale', 'cancel', 'done')"
+                        groups="sale_order_approval.group_sale_order_approver"/>
+                <button name="action_reject" type="object" string="Reject"
+                        class="btn-secondary"
+                        invisible="approval_state == 'rejected' or state in ('sale', 'cancel', 'done')"
+                        groups="sale_order_approval.group_sale_order_approver"/>
+                <button name="action_confirm" type="object" string="Confirm"
+                        class="btn-primary"
+                        invisible="approval_state != 'approved' or state in ('sale', 'cancel', 'done')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Show the approval status in the list view. -->
+    <record id="view_order_list" model="ir.ui.view">
+        <field name="name">sale.order.list.inherit.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="approval_state" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
