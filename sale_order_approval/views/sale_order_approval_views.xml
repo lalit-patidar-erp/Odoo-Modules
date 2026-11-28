@@ -49,7 +49,7 @@
     <record id="view_order_search_approval" model="ir.ui.view">
         <field name="name">sale.order.search.inherit.approval</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_search"/>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <filter string="Pending Approval"

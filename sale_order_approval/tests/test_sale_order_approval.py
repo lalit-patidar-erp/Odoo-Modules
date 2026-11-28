@@ -1,4 +1,5 @@
 from odoo.exceptions import UserError
+from odoo.tests import new_test_user
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import mute_logger
 
@@ -16,18 +17,18 @@ class TestSaleOrderApproval(TransactionCase):
             'list_price': 100.0,
             'sale_ok': True,
         })
-        cls.approver_group = cls.env.ref('sale_order_approval.group_sale_order_approver')
-        cls.salesman_group = cls.env.ref('sales_team.group_sale_salesman')
-        cls.approver_user = cls.env['res.users'].create({
-            'name': 'Sales Approver',
-            'login': 'sale_approver_test',
-            'groups_id': [(6, 0, [cls.approver_group.id, cls.salesman_group.id])],
-        })
-        cls.salesman_user = cls.env['res.users'].create({
-            'name': 'Plain Salesman',
-            'login': 'plain_salesman_test',
-            'groups_id': [(6, 0, [cls.salesman_group.id])],
-        })
+        # NOTE: Odoo 19 renamed res.users.groups_id to group_ids; use the
+        # version-proof helper that assigns groups from their XML ids.
+        cls.approver_user = new_test_user(
+            cls.env,
+            login='sale_approver_test',
+            groups='sale_order_approval.group_sale_order_approver,sales_team.group_sale_salesman',
+        )
+        cls.salesman_user = new_test_user(
+            cls.env,
+            login='plain_salesman_test',
+            groups='sales_team.group_sale_salesman',
+        )
 
     def _create_order(self):
         return self.env['sale.order'].create({
