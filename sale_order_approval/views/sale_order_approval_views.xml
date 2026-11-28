@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Status bar shown on the sale order form. -->
+    <!--
+        Approval status bar, shown in the header of the sale order form.
+        The state field of sale.order lives in the header of the standard form,
+        so the approval status bar is inserted next to it.
+    -->
     <record id="view_order_form_statusbar" model="ir.ui.view">
         <field name="name">sale.order.form.inherit.approval.statusbar</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='state']" position="before">
+            <xpath expr="//header" position="inside">
                 <field name="approval_state" widget="statusbar"
                        statusbar_visible="pending,approved,rejected"
                        readonly="state in ('sale', 'cancel', 'done')"/>
@@ -15,18 +19,24 @@
         </field>
     </record>
 
-    <!-- Extra approval information, shown in the "Other Info" page. -->
+    <!--
+        Extra approval information, shown in a dedicated "Approval" page.
+        The notebook is a structural component of the sale order form, so this
+        xpath resolves independently of the names given to the other pages.
+    -->
     <record id="view_order_form_approval_info" model="ir.ui.view">
         <field name="name">sale.order.form.inherit.approval.info</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='other_infos']" position="inside">
-                <group name="sale_order_approval" string="Approval">
-                    <field name="approved_by" readonly="1"/>
-                    <field name="approved_date" readonly="1"/>
-                    <field name="approval_note"/>
-                </group>
+            <xpath expr="//notebook" position="inside">
+                <page name="sale_order_approval" string="Approval">
+                    <group name="sale_order_approval_info" string="Approval">
+                        <field name="approved_by" readonly="1"/>
+                        <field name="approved_date" readonly="1"/>
+                        <field name="approval_note"/>
+                    </group>
+                </page>
             </xpath>
         </field>
     </record>
@@ -36,7 +46,7 @@
         <field name="name">Pending Approval</field>
         <field name="model_id" ref="sale.model_sale_order"/>
         <field name="domain">[('approval_state', '=', 'pending')]</field>
-        <field name="default_filter">True</field>
+        <field name="is_default">True</field>
     </record>
 
 </odoo>
