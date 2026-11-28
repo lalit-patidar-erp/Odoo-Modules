@@ -41,12 +41,25 @@
         </field>
     </record>
 
-    <!-- Filter to easily find orders waiting for approval. -->
-    <record id="view_order_approval_filter" model="ir.ui.filters">
-        <field name="name">Pending Approval</field>
-        <field name="model_id" ref="sale.model_sale_order"/>
-        <field name="domain">[('approval_state', '=', 'pending')]</field>
-        <field name="is_default">True</field>
+    <!--
+        Filter to easily find orders waiting for approval.
+        In Odoo 19.0 "ir.ui.filters" is not a model anymore: pre-defined filters
+        live in the search view, as a <filter> element.
+    -->
+    <record id="view_order_search_approval" model="ir.ui.view">
+        <field name="name">sale.order.search.inherit.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Pending Approval"
+                        name="pending_approval"
+                        domain="[('approval_state', '=', 'pending')]"/>
+                <filter string="Approved"
+                        name="approved"
+                        domain="[('approval_state', '=', 'approved')]"/>
+            </xpath>
+        </field>
     </record>
 
 </odoo>
