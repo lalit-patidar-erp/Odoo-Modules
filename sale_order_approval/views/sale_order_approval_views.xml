@@ -36,7 +36,7 @@
         <field name="name">Pending Approval</field>
         <field name="model_id" ref="sale.model_sale_order"/>
         <field name="domain">[('approval_state', '=', 'pending')]</field>
-        <field name="context">{'search_default_pending_approval': 1}</field>
+        <field name="default_filter">True</field>
     </record>
 
 </odoo>

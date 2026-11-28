@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Sales Order Approver: the only group allowed to approve / reject orders. -->
+    <!--
+        Sales Order Approver: the only group allowed to approve / reject orders.
+        Note: res.groups has no 'category_id' field in Odoo 19, so no category
+        is set here on purpose (the group is listed under the default one).
+    -->
     <record id="group_sale_order_approver" model="res.groups">
         <field name="name">Sales Order Approver</field>
-        <field name="category_id" ref="base.module_category_sales_sales"/>
         <field name="comment">Users of this group can approve or reject sale orders before they are confirmed.</field>
         <!-- Sales Administrators are Sales Order Approvers by default. -->
         <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_manager'))]"/>

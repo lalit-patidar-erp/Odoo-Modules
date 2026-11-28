@@ -3,6 +3,20 @@ from odoo.exceptions import UserError
 
 APPROVAL_GROUP = 'sale_order_approval.group_sale_order_approver'
 
+# Fields whose modification invalidates a previous approval.
+APPROVAL_RELEVANT_FIELDS = (
+    'partner_id',
+    'order_line',
+    'client_order_ref',
+    'validity_date',
+    'pricelist_id',
+    'fiscal_position_id',
+    'payment_term_id',
+    'user_id',
+    'company_id',
+    'currency_id',
+)
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -39,8 +53,16 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------
     # Buttons
     # ------------------------------------------------------------------
+    def _check_approver(self):
+        """Raise unless the current user belongs to the approver group."""
+        if not self.env.user.has_group(APPROVAL_GROUP):
+            raise UserError(
+                _('Only a sales administrator can approve or reject a sale order.')
+            )
+
     def action_approve(self):
         """Approve the order so that it becomes confirmable."""
+        self._check_approver()
         for order in self:
             if order.state in ('sale', 'cancel', 'done'):
                 raise UserError(
@@ -48,7 +70,7 @@ class SaleOrder(models.Model):
                 )
             if order.approval_state == 'approved':
                 raise UserError(_('The order %s is already approved.', order.name))
-        self.write({
+        self.with_context(skip_approval_reset=True).write({
             'approval_state': 'approved',
             'approved_by': self.env.user.id,
             'approved_date': fields.Datetime.now(),
@@ -57,12 +79,13 @@ class SaleOrder(models.Model):
 
     def action_reject(self):
         """Reject the order and send it back to the salesperson."""
+        self._check_approver()
         for order in self:
             if order.state in ('sale', 'cancel', 'done'):
                 raise UserError(
                     _('The order %s cannot be rejected in its current state.', order.name)
                 )
-        self.write({
+        self.with_context(skip_approval_reset=True).write({
             'approval_state': 'rejected',
             'approved_by': False,
             'approved_date': False,
@@ -71,7 +94,7 @@ class SaleOrder(models.Model):
 
     def action_reset_approval(self):
         """Send the order back to the 'Pending Approval' state."""
-        self.write({
+        self.with_context(skip_approval_reset=True).write({
             'approval_state': 'pending',
             'approved_by': False,
             'approved_date': False,
@@ -105,12 +128,27 @@ class SaleOrder(models.Model):
         return super()._action_confirm()
 
     # ------------------------------------------------------------------
+    # Approval invalidation
+    # ------------------------------------------------------------------
+    def write(self, vals):
+        """Any change to the content of an approved order invalidates the approval."""
+        reset_approval = (
+            not self.env.context.get('skip_approval_reset')
+            and any(field in vals for field in APPROVAL_RELEVANT_FIELDS)
+        )
+        if reset_approval:
+            for order in self:
+                if order.approval_state == 'approved':
+                    order.with_context(skip_approval_reset=True).write({
+                        'approval_state': 'pending',
+                        'approved_by': False,
+                        'approved_date': False,
+                    })
+        return super().write(vals)
+
+    # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
     def _is_approval_user(self):
         """Return True if the current user belongs to the approval group."""
         return self.env.user.has_group(APPROVAL_GROUP)
-
-    @api.model
-    def _get_approval_rejection_reason(self):
-        return _('This sale order has not been approved by a sales administrator.')
